@@ -1142,7 +1142,7 @@ app.post('/api/clientes/redefinir-senha', async (req, res) => {
 
 app.get('/api/clientes', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => {
   try {
-    res.json(await Cliente.find().select('-senha -tokenRecuperacao -tokenExpiraEm').sort({ nome: 1 }));
+    res.json(await Cliente.find().select('-senha -tokenRecuperacao -tokenExpiraEm').sort({ nome: 1 }).lean());
   } catch (err) { res.status(500).json({ error: 'Erro' }); }
 });
 
@@ -1275,7 +1275,7 @@ app.delete('/api/vendas/:id', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, r
   try { await Venda.findByIdAndDelete(req.params.id); res.json({ message: 'Excluída' }); } catch (err) { res.status(500).json({ error: 'Erro' }); }
 });
 
-app.get('/api/ordens_servico', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => { try { res.json(await OrdemServico.find().sort({ _id: -1 })); } catch (err) { res.status(500).json({ error: 'Erro' }); } });
+app.get('/api/ordens_servico', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => { try { res.json(await OrdemServico.find().sort({ _id: -1 }).lean()); } catch (err) { res.status(500).json({ error: 'Erro' }); } });
 app.get('/api/ordens_servico/pedido/:numeroPedido', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => { try { const ordens = await OrdemServico.find({ numeroPedido: req.params.numeroPedido }); res.json(ordens); } catch (err) { res.status(500).json({ error: 'Erro' }); } });
 app.get('/api/ordens_servico/:id', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => { try { const os = await OrdemServico.findById(req.params.id); if (!os) return res.status(404).json({ error: 'Não encontrada' }); res.json(os); } catch (err) { res.status(500).json({ error: 'Erro' }); } });
 app.post('/api/ordens_servico', exigirEquipe(['ADMIN', 'VENDEDOR']), async (req, res) => { try { const { _id, ...dados } = req.body; const novaOS = new OrdemServico(dados); await novaOS.save(); res.status(201).json(novaOS); } catch (err) { res.status(500).json({ error: 'Erro' }); } });
@@ -1546,7 +1546,7 @@ app.post('/api/vendas/:id/renegociar', exigirEquipe(['ADMIN', 'VENDEDOR']), asyn
 // 📉 DESPESAS E PRODUTOS
 // ==========================================
 app.get('/api/despesas', exigirEquipe(['ADMIN']), async (req, res) => {
-  try { res.json(await Despesa.find().sort({ vencimento: -1 })); } catch (err) { res.status(500).json({ error: 'Erro' }); }
+  try { res.json(await Despesa.find().sort({ vencimento: -1 }).lean()); } catch (err) { res.status(500).json({ error: 'Erro' }); }
 });
 
 app.post('/api/despesas', exigirEquipe(['ADMIN']), async (req, res) => {
@@ -1573,6 +1573,7 @@ app.delete('/api/despesas/:id', exigirEquipe(['ADMIN']), async (req, res) => {
 app.get('/api/produtos', async (req, res) => {
   try {
     const listaProdutos = await Produto.find({}).select('nome preco categoria quantidade referencia foto fotos descricao').lean().sort({ nome: 1 });
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
     res.json(listaProdutos);
   } catch (err) {
     res.status(500).json({ error: 'Falha ao buscar', detalhes: err.message });
