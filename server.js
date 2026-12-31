@@ -2353,11 +2353,18 @@ const formatarPrimeiroNome = (nomeCompleto) => {
 };
 
 const estaEmHorarioComercialBR = () => {
+  const agora = new Date();
+  const diaSemana = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Fortaleza',
+    weekday: 'short'
+  }).format(agora);
+  if (diaSemana === 'Sun') return false;
+
   const horaStr = new Intl.DateTimeFormat('en-US', {
     timeZone: 'America/Fortaleza',
     hour: 'numeric',
     hour12: false
-  }).format(new Date());
+  }).format(agora);
   const hora = Number(horaStr);
   return hora >= 8 && hora < 20;
 };
